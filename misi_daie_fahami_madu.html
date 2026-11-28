@@ -1,0 +1,135 @@
+<!DOCTYPE html>
+<html lang="ms">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="theme-color" content="#244b3d">
+<title>Misi Daie: Fahami Mad'u</title>
+<style>
+:root{--green:#244b3d;--sage:#dce9df;--cream:#fbf8ef;--gold:#d9ad55;--ink:#24332c;--muted:#66746c;--white:#fff;--red:#b94a48}
+*{box-sizing:border-box}
+body{margin:0;font-family:system-ui,-apple-system,Segoe UI,Roboto,sans-serif;background:linear-gradient(145deg,#edf3eb,#fbf8ef 55%,#f3ead7);color:var(--ink);min-height:100vh;padding:20px}
+.wrap{max-width:760px;margin:0 auto}
+.top{display:flex;justify-content:space-between;align-items:center;gap:12px;margin-bottom:18px}
+.brand{font-weight:800;letter-spacing:.08em;color:var(--green);font-size:.82rem}
+.pill{background:#fff9;border:1px solid #d9e2d8;border-radius:99px;padding:8px 13px;font-size:.82rem;color:var(--green);font-weight:700}
+.card{background:var(--white);border:1px solid #e5e9df;border-radius:26px;padding:clamp(22px,5vw,38px);box-shadow:0 18px 50px #244b3d12}
+.hero{text-align:center;padding:18px 4px 10px}
+.icon{font-size:3.2rem;margin-bottom:10px}
+h1{font-size:clamp(2rem,7vw,3.2rem);line-height:1.05;margin:0 0 12px;color:var(--green)}
+.sub{color:var(--muted);line-height:1.65;max-width:560px;margin:0 auto 22px}
+.tag{display:inline-block;background:var(--sage);color:var(--green);font-size:.76rem;font-weight:800;padding:7px 12px;border-radius:99px;margin-bottom:14px}
+.btn{border:0;border-radius:14px;padding:14px 20px;font-weight:800;font-size:1rem;cursor:pointer;transition:.15s}
+.btn-primary{background:var(--green);color:white;box-shadow:0 7px 16px #244b3d22}
+.btn-primary:hover{transform:translateY(-1px);background:#18392d}
+.btn-light{background:#edf3eb;color:var(--green)}
+.note{font-size:.84rem;color:var(--muted);line-height:1.5;margin-top:18px}
+.hide{display:none!important}
+.progressline{height:9px;background:#edf1e9;border-radius:99px;overflow:hidden;margin:14px 0 22px}
+.progressfill{height:100%;width:0;background:linear-gradient(90deg,#6d9b7c,#d9ad55);transition:width .3s}
+.meta{display:flex;justify-content:space-between;gap:12px;color:var(--muted);font-size:.84rem;font-weight:700}
+.question{font-size:clamp(1.2rem,4vw,1.55rem);line-height:1.4;margin:16px 0 20px;color:var(--green)}
+.choices{display:grid;gap:11px}
+.choice{width:100%;text-align:left;background:#fff;border:1.5px solid #dfe7dd;border-radius:15px;padding:15px 16px;color:var(--ink);font-size:.97rem;line-height:1.45;cursor:pointer}
+.choice:hover:not(:disabled){border-color:#7da58a;background:#f7faf6}
+.choice:disabled{cursor:default;opacity:1}
+.choice.correct{background:#e8f4e9;border-color:#4b9460}
+.choice.wrong{background:#fff0ed;border-color:#d77b70}
+.feedback{margin-top:17px;padding:16px;border-radius:15px;line-height:1.55;font-size:.93rem}
+.feedback.good{background:#e8f4e9;color:#245b35}
+.feedback.bad{background:#fff1ed;color:#873b34}
+.actions{display:flex;justify-content:flex-end;margin-top:18px}
+.result{text-align:center}
+.score{font-size:3.6rem;font-weight:900;color:var(--green);line-height:1;margin:10px}
+.result h2{color:var(--green);font-size:1.7rem}
+.summary{background:#f5f7f1;border-radius:16px;padding:16px;text-align:left;margin:22px 0;line-height:1.6}
+.footer{text-align:center;color:#7b887f;font-size:.75rem;margin:18px 0 4px}
+@media(max-width:480px){body{padding:12px}.top{margin-bottom:12px}.card{border-radius:21px}.choice{padding:14px}}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="top"><div class="brand">✦ PRODUK INOVASI DIGITAL</div><div class="pill">🎯 Misi Daie</div></div>
+
+  <section id="start" class="card hero">
+    <div class="icon">🕌💬</div>
+    <div class="tag">CABARAN KOMPETENSI PENDAKWAH</div>
+    <h1>Misi Daie:<br>Fahami Mad'u</h1>
+    <p class="sub">Bolehkah anda memilih pendekatan dakwah yang paling sesuai dengan keadaan emosi, sosial dan latar belakang seseorang? Selesaikan 10 situasi untuk menguji kefahaman anda.</p>
+    <button class="btn btn-primary" onclick="startGame()">Mula Bermain →</button>
+    <p class="note">10 soalan situasi • Pilihan jawapan • Maklum balas serta-merta<br>Anggaran masa: 4–6 minit</p>
+  </section>
+
+  <section id="game" class="card hide">
+    <div class="meta"><span id="qnum">Soalan 1/10</span><span id="scorelive">⭐ 0 mata</span></div>
+    <div class="progressline"><div id="bar" class="progressfill"></div></div>
+    <div id="category" class="tag">KOMPETENSI</div>
+    <div id="question" class="question"></div>
+    <div id="choices" class="choices"></div>
+    <div id="feedback" class="feedback hide" aria-live="polite"></div>
+    <div class="actions"><button id="next" class="btn btn-primary hide" onclick="nextQuestion()">Soalan seterusnya →</button></div>
+  </section>
+
+  <section id="result" class="card result hide">
+    <div class="icon" id="resulticon">🏆</div>
+    <div class="tag">MISI SELESAI</div>
+    <h2 id="resulttitle">Tahniah!</h2>
+    <div class="score" id="finalscore">0/10</div>
+    <p id="resulttext" class="sub"></p>
+    <div class="summary" id="summary"></div>
+    <button class="btn btn-primary" onclick="startGame()">Main semula ↻</button>
+  </section>
+  <div class="footer">Belajar memahami mad'u • Berdakwah dengan hikmah</div>
+</div>
+<script>
+const questions = [
+ {cat:"KOMPETENSI KOMUNIKASI",q:"Seorang remaja tidak memahami istilah agama yang digunakan dalam ceramah anda. Apakah tindakan paling sesuai?",a:["Teruskan ceramah supaya semua isi sempat disampaikan","Gunakan bahasa yang lebih mudah dan berikan contoh dekat dengan kehidupannya","Tegur remaja itu kerana tidak memberi perhatian"],correct:1,why:"Komunikasi yang berkesan memerlukan bahasa dan penerangan yang sesuai dengan tahap kefahaman mad'u."},
+ {cat:"KOMPETENSI PSIKOLOGI & EMPATI",q:"Seorang saudara baharu berkongsi bahawa dia berasa tertekan kerana keluarganya belum menerima keputusannya memeluk Islam. Apakah respons terbaik?",a:["Dengar luahannya dengan empati dan tanyakan bentuk sokongan yang diperlukannya","Terus menyuruhnya bersabar tanpa mendengar cerita lanjut","Membandingkan masalahnya dengan pengalaman orang lain"],correct:0,why:"Empati membantu pendakwah memahami emosi dan pengalaman individu sebelum memberikan bimbingan yang sesuai."},
+ {cat:"KOMPETENSI SOSIAL & BUDAYA",q:"Anda dijemput menyampaikan dakwah kepada komuniti yang mempunyai adat dan bahasa tersendiri. Apakah persediaan yang wajar?",a:["Menggunakan pendekatan yang sama seperti kepada semua komuniti","Mempelajari latar budaya, bahasa dan sensitiviti komuniti tersebut","Meminta komuniti meninggalkan adat mereka terlebih dahulu"],correct:1,why:"Pengetahuan sosial dan budaya membantu pendakwah menghormati sensitiviti masyarakat serta menyesuaikan cara penyampaian tanpa mengabaikan prinsip Islam."},
+ {cat:"KOMPETENSI AKHLAK & KEperibadian".toUpperCase(),q:"Seseorang menolak nasihat anda dengan kata-kata yang kasar. Apakah tindakan yang paling mencerminkan akhlak pendakwah?",a:["Membalas dengan kata-kata yang lebih tegas supaya dia serik","Bertenang, menjaga tutur kata dan memilih masa yang sesuai untuk berbincang","Memalukan individu itu di hadapan orang ramai"],correct:1,why:"Sifat sabar, lemah lembut dan pemaaf membantu membina kepercayaan serta mengelakkan sasaran dakwah menjauhkan diri."},
+ {cat:"CABARAN: MEMAHAMI EMOSI",q:"Anda ingin membimbing seorang individu yang kelihatan murung, tetapi dia kurang bercakap dan tidak mahu berkongsi masalah. Apakah cabaran utama yang perlu anda atasi?",a:["Kesukaran memahami keadaan emosi dan psikologinya","Kekurangan bahan promosi dakwah","Persaingan antara pendakwah"],correct:0,why:"Keadaan emosi setiap individu berbeza. Pendakwah perlu peka, memberi ruang dan tidak membuat penilaian terburu-buru."},
+ {cat:"CABARAN: KOMUNIKASI",q:"Selepas sesi bimbingan, mad'u masih salah faham tentang mesej yang disampaikan. Apakah kemungkinan cabaran yang berlaku?",a:["Pendakwah terlalu memahami latar belakang mad'u","Kelemahan komunikasi atau penerangan yang kurang jelas","Mad'u semestinya tidak berminat dengan agama"],correct:1,why:"Komunikasi bukan sekadar bercakap. Pendakwah juga perlu mendengar, menyemak kefahaman dan memberi ruang untuk bertanya."},
+ {cat:"CABARAN: PENDEKATAN",q:"Kaedah ceramah yang sama kurang mendapat sambutan daripada golongan remaja dan warga emas. Apakah isu yang ditunjukkan?",a:["Kesukaran menyesuaikan pendekatan mengikut latar belakang sasaran","Terlalu banyak masa untuk membuat persediaan","Kekurangan tempat untuk berdakwah"],correct:0,why:"Perbezaan umur, pendidikan, budaya dan pengalaman memerlukan pendekatan dakwah yang bersesuaian."},
+ {cat:"CABARAN: ILMU & TEKNOLOGI",q:"Masyarakat setempat banyak mendapatkan maklumat agama melalui media sosial, tetapi pendakwah kurang mahir menggunakan platform digital. Apakah cabaran yang dihadapi?",a:["Kekurangan kemahiran digital dan keperluan mengikuti perubahan sosial","Terlalu banyak memahami emosi masyarakat","Kelebihan dalam komunikasi bersemuka"],correct:0,why:"Pendakwah perlu meningkatkan ilmu dan kemahiran digital supaya penyampaian dakwah sesuai dengan perubahan cara masyarakat mendapatkan maklumat."},
+ {cat:"KEPENTINGAN KOMPETENSI",q:"Mengapakah pemahaman psikologi dan empati penting sebelum pendakwah memberi nasihat?",a:["Supaya pendakwah dapat menentukan kesalahan seseorang dengan cepat","Supaya bimbingan mengambil kira emosi, pengalaman dan keperluan individu","Supaya semua individu menerima nasihat dengan cara yang sama"],correct:1,why:"Memahami keadaan psikologi membantu pendakwah memberikan sokongan yang prihatin dan sesuai dengan keperluan mad'u."},
+ {cat:"KEPENTINGAN KOMPETENSI",q:"Apakah kesan apabila pendakwah menguasai komunikasi, empati dan kefahaman sosial budaya?",a:["Hubungan lebih dipercayai dan mad'u lebih terbuka menerima bimbingan","Pendakwah tidak perlu membuat persediaan sebelum berdakwah","Semua cabaran masyarakat akan hilang sepenuhnya"],correct:0,why:"Kompetensi yang baik membantu membina hubungan positif, menyesuaikan pendekatan dan menjadikan mesej dakwah lebih mudah diterima."}
+];
+let current=0,score=0,answered=false;
+function startGame(){current=0;score=0;document.getElementById('start').classList.add('hide');document.getElementById('result').classList.add('hide');document.getElementById('game').classList.remove('hide');render()}
+function render(){
+ answered=false;const q=questions[current];
+ document.getElementById('qnum').textContent=`Soalan ${current+1}/${questions.length}`;
+ document.getElementById('scorelive').textContent=`⭐ ${score} mata`;
+ document.getElementById('bar').style.width=`${current/questions.length*100}%`;
+ document.getElementById('category').textContent=q.cat;
+ document.getElementById('question').textContent=q.q;
+ document.getElementById('feedback').className='feedback hide';
+ document.getElementById('next').classList.add('hide');
+ const box=document.getElementById('choices');box.innerHTML='';
+ q.a.forEach((answer,i)=>{const b=document.createElement('button');b.className='choice';b.textContent=String.fromCharCode(65+i)+'. '+answer;b.onclick=()=>choose(i);box.appendChild(b)});
+}
+function choose(i){
+ if(answered)return;answered=true;const q=questions[current],buttons=[...document.querySelectorAll('.choice')];
+ buttons.forEach((b,n)=>{b.disabled=true;if(n===q.correct)b.classList.add('correct');if(n===i&&i!==q.correct)b.classList.add('wrong')});
+ const ok=i===q.correct;if(ok)score++;
+ const f=document.getElementById('feedback');f.className='feedback '+(ok?'good':'bad');
+ f.innerHTML=`<strong>${ok?'✓ Tepat! +1 mata':'Belum tepat.'}</strong><br>${q.why}`;
+ document.getElementById('scorelive').textContent=`⭐ ${score} mata`;
+ document.getElementById('next').textContent=current===questions.length-1?'Lihat keputusan →':'Soalan seterusnya →';
+ document.getElementById('next').classList.remove('hide');
+}
+function nextQuestion(){current++;if(current<questions.length){render()}else{showResult()}}
+function showResult(){
+ document.getElementById('game').classList.add('hide');document.getElementById('result').classList.remove('hide');
+ document.getElementById('bar').style.width='100%';
+ document.getElementById('finalscore').textContent=`${score}/${questions.length}`;
+ let title,msg,icon;
+ if(score>=9){title='Daie Cemerlang!';msg='Hebat! Anda menunjukkan kefahaman yang sangat baik tentang kompetensi pendakwah dan keperluan psikososial mad’u.';icon='🏆'}
+ else if(score>=6){title='Misi Berjaya!';msg='Bagus! Anda sudah memahami kebanyakan prinsip. Terus tingkatkan kepekaan terhadap emosi, komunikasi dan latar belakang masyarakat.';icon='🌟'}
+ else{title='Teruskan Usaha!';msg='Jangan putus asa. Semak semula maklum balas setiap soalan dan cuba lagi untuk mengukuhkan kefahaman anda.';icon='🌱'}
+ document.getElementById('resulttitle').textContent=title;document.getElementById('resulttext').textContent=msg;document.getElementById('resulticon').textContent=icon;
+ document.getElementById('summary').innerHTML='<strong>Perkara yang perlu diingati</strong><br>• Fahami emosi dan psikologi mad’u.<br>• Berkomunikasi dengan jelas, sopan dan berhemah.<br>• Hormati latar sosial serta budaya.<br>• Sesuaikan pendekatan dan bina hubungan berasaskan kepercayaan.';
+}
+</script>
+</body>
+</html>
